@@ -1284,9 +1284,17 @@
   letter-spacing: -0.01em;
 }
 
-/* ── Product images hidden (pre-approval affiliate review) ── */
+/* ── Product images hidden (pre-approval affiliate review / broken photos) ── */
 .guide-page.hide-product-images .product-image,
-.guide-page.hide-product-images .product-image-wrap {
+.guide-page.hide-product-images .product-image-wrap,
+.guide-page.hide-product-images .product-image-placeholder,
+.guide-page.hide-product-images .pick-image,
+.guide-page.hide-product-images .compare-img,
+.guide-page.hide-product-images .compare-img-placeholder,
+.guide-page.hide-product-images .compare-img-cell,
+.guide-page.hide-product-images .compare tr:has(.compare-img-cell),
+.guide-page.hide-product-images .deal-image,
+.guide-page.hide-product-images .deal-related-img {
   display: none;
 }
 

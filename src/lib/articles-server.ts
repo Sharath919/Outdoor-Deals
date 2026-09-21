@@ -3,6 +3,7 @@ import { outdoorCategoryLabel } from '@/config/outdoorCategories'
 import type { Article } from '@/types/article'
 import { SITE_ASSOCIATE_TAG } from '@/types/amazonAffiliate'
 import { applyAssociateTagToUrl } from '@/utils/amazonAffiliateConfig'
+import { usableProductImageUrl } from '@/utils/productImageUrl'
 
 export type GuideProduct = {
   rank: number
@@ -54,7 +55,7 @@ export async function getArticleProducts(articleId: string): Promise<GuideProduc
       return {
         rank: row.rank ?? index,
         title: product.title,
-        image_url: product.image_url,
+        image_url: usableProductImageUrl(product.image_url),
         affiliate_url: applyAssociateTagToUrl(product.affiliate_url, SITE_ASSOCIATE_TAG),
         asin: product.asin ?? null,
         price_range,

@@ -1,24 +1,15 @@
 import type { HydratedProduct } from './types'
 import { normalizeAffiliateUrl } from '@/utils/amazonAffiliateConfig'
+import { isPlaceholderImageUrl, usableProductImageUrl } from '@/utils/productImageUrl'
 
-/** True when src is empty or a stub/placeholder, not a real product image URL. */
-export function isPlaceholderImageUrl(url: string | null | undefined): boolean {
-  if (!url?.trim()) return true
-  const u = url.trim()
-  if (/^PLACEHOLDER$/i.test(u)) return true
-  return /placeholder|example\.com|via\.placeholder|placehold\.co|YOUR_IMAGE|INSERT_IMAGE|REPLACE\s+WITH|\[image\s*url\]|\[REPLACE|image pending/i.test(
-    u,
-  )
-}
+export { isPlaceholderImageUrl, usableProductImageUrl } from '@/utils/productImageUrl'
 
 /** Prefer a real PA-API image over a placeholder or missing existing URL. */
 export function resolveHydratedImageUrl(
   existing: string | null | undefined,
   fromPaapi: string | null | undefined,
 ): string | null {
-  if (fromPaapi?.trim() && !isPlaceholderImageUrl(fromPaapi)) return fromPaapi.trim()
-  if (existing?.trim() && !isPlaceholderImageUrl(existing)) return existing.trim()
-  return fromPaapi?.trim() || existing?.trim() || null
+  return usableProductImageUrl(fromPaapi) ?? usableProductImageUrl(existing)
 }
 
 function escapeRegExp(text: string): string {

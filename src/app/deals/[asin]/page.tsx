@@ -10,6 +10,8 @@ import {
 } from '@/lib/server/deals-server'
 import { readShowProductImages } from '@/lib/server/amazon-affiliate-config'
 import { SITE_URL } from '@/config/site'
+import { usableProductImageUrl } from '@/utils/productImageUrl'
+import HideBrokenProductImages from '@/components/guide/HideBrokenProductImages'
 
 export const dynamic = 'force-dynamic'
 
@@ -42,6 +44,7 @@ export default async function DealPage({ params }: { params: Promise<{ asin: str
     ? await getRelatedProductsFromArticle(product.asin, articleSlug)
     : []
   const showProductImages = await readShowProductImages()
+  const productImageUrl = usableProductImageUrl(product.image_url)
 
   const affiliateUrl = buildAffiliateUrl(product.asin)
   const current = product.current_price != null ? Number(product.current_price) : null
@@ -50,13 +53,14 @@ export default async function DealPage({ params }: { params: Promise<{ asin: str
 
   return (
     <div className="guide-page deal-page">
+      {showProductImages ? <HideBrokenProductImages /> : null}
       <SiteHeader />
 
       <main className="deal-main">
         <div className="deal-card">
-          {showProductImages && product.image_url && (
+          {showProductImages && productImageUrl && (
             <img
-              src={product.image_url}
+              src={productImageUrl}
               alt={product.product_name}
               className="deal-image"
             />
@@ -95,10 +99,12 @@ export default async function DealPage({ params }: { params: Promise<{ asin: str
           <section className="deal-related">
             <h2>More from this guide</h2>
             <div className="deal-related-grid">
-              {related.map((item) => (
+              {related.map((item) => {
+                const relatedImageUrl = usableProductImageUrl(item.image_url)
+                return (
                 <div key={item.asin} className="deal-related-item">
-                  {showProductImages && item.image_url && (
-                    <img src={item.image_url} alt={item.title} className="deal-related-img" />
+                  {showProductImages && relatedImageUrl && (
+                    <img src={relatedImageUrl} alt={item.title} className="deal-related-img" />
                   )}
                   <p className="deal-related-name">{item.title}</p>
                   <a
@@ -110,7 +116,8 @@ export default async function DealPage({ params }: { params: Promise<{ asin: str
                     Check Price →
                   </a>
                 </div>
-              ))}
+                )
+              })}
             </div>
           </section>
         )}

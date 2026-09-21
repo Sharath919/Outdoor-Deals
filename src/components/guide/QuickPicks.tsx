@@ -1,6 +1,7 @@
 'use client'
 
 import type { GuideProduct } from '@/lib/articles-server'
+import { usableProductImageUrl } from '@/utils/productImageUrl'
 
 const PICK_LABELS = ['Best for Reliability', 'Best for Versatility', 'Best Value']
 
@@ -24,6 +25,7 @@ export default function QuickPicks({ products, showImages = true }: QuickPicksPr
               : index === 2
                 ? { background: '#5A6B3F' }
                 : undefined
+          const imageUrl = usableProductImageUrl(product.image_url)
 
           return (
             <div key={product.title} className="pick-card">
@@ -32,9 +34,9 @@ export default function QuickPicks({ products, showImages = true }: QuickPicksPr
                   <span className="award-pill" style={pillStyle}>
                     {product.award_label ?? (index === 0 ? 'Top Pick' : index === 1 ? 'Versatile' : 'Budget')}
                   </span>
-                  {product.image_url ? (
+                  {imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={product.image_url} alt={product.title} />
+                    <img src={imageUrl} alt={product.title} />
                   ) : (
                     product.title
                   )}

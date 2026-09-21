@@ -13,6 +13,7 @@ import { isCacheStale, loadPaapiCache, mergeCache, savePaapiCache } from './cach
 import {
   logPaapiItemSample,
   resolveHydratedImageUrl,
+  usableProductImageUrl,
 } from './image-utils'
 import {
   getItemByAsin,
@@ -103,7 +104,7 @@ function shapeSearchFallbackProduct(
     ...product,
     asin,
     affiliate_url,
-    image_url: product.image_url ?? null,
+    image_url: usableProductImageUrl(product.image_url),
     image_alt: product.image_alt ?? (name || 'Product'),
     name,
     price_range: product.price_range ?? null,

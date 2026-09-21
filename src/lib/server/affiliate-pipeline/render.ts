@@ -11,6 +11,7 @@ import {
 } from '@/utils/guideProductCopy'
 import { htmlParagraphsToText } from './product-parse-utils'
 import { priceWatchSlotHtml } from '@/utils/priceWatchSlot'
+import { usableProductImageUrl } from '@/utils/productImageUrl'
 import type { HydratedProduct, HydratedArticleSpec, PipelineRenderResult } from './types'
 
 marked.setOptions({ gfm: true, breaks: true })
@@ -58,9 +59,10 @@ function awardClass(color?: string): string {
 
 function renderComparePhoto(product: HydratedProduct): string {
   const color = awardClass(product.award_color)
-  const img = product.image_url
-    ? `<img class="compare-img" src="${escapeHtml(product.image_url)}" alt="${escapeHtml(product.image_alt || product.name)}" loading="lazy">`
-    : `<div class="compare-img-placeholder">${escapeHtml(product.name || product.asin)}<br>image pending</div>`
+  const imageUrl = usableProductImageUrl(product.image_url)
+  const img = imageUrl
+    ? `<img class="compare-img" src="${escapeHtml(imageUrl)}" alt="${escapeHtml(product.image_alt || product.name)}" loading="lazy">`
+    : ''
 
   return `
     <td class="col compare-img-cell">
@@ -146,13 +148,15 @@ export function renderCompareTable(products: HydratedProduct[], showImages = tru
     key,
   }))
 
-  const photoRow = showImages
-    ? `
+  const hasUsableImages = products.some((product) => usableProductImageUrl(product.image_url))
+  const photoRow =
+    showImages && hasUsableImages
+      ? `
     <tr>
       <th class="row-label">Photo</th>
       ${products.map(renderComparePhoto).join('\n')}
     </tr>`
-    : ''
+      : ''
 
   const nameRow = `
     <tr>
@@ -200,9 +204,10 @@ export function renderCompareTable(products: HydratedProduct[], showImages = tru
 
 export function renderProductReview(product: HydratedProduct, index: number): string {
   const color = awardClass(product.award_color)
-  const imageBlock = product.image_url
-    ? `<img src="${escapeHtml(product.image_url)}" alt="${escapeHtml(product.image_alt || product.name)}" loading="lazy">`
-    : `<div class="product-image-placeholder">${escapeHtml(product.name || product.asin)}<br>image pending</div>`
+  const imageUrl = usableProductImageUrl(product.image_url)
+  const imageBlock = imageUrl
+    ? `<img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(product.image_alt || product.name)}" loading="lazy">`
+    : ''
 
   const specsHtml = Object.entries(product.specs ?? {})
     .map(

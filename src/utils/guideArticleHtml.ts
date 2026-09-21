@@ -10,6 +10,7 @@ import {
   rewriteAmazonAssociateTagsInHtml,
 } from '@/utils/amazonAffiliateConfig'
 import { priceWatchSlotHtml } from '@/utils/priceWatchSlot'
+import { stripUnusableImgTags } from '@/utils/productImageUrl'
 import {
   PRODUCT_CTA_BUTTON_HTML,
   PRODUCT_PRICE_LABEL,
@@ -635,6 +636,15 @@ export function prepareGuideArticleHtml(
     segments.bodyHtml = stripImgTags(segments.bodyHtml)
     for (const key of Object.keys(bodySections) as Array<keyof GuideBodySections>) {
       bodySections[key] = stripImgTags(bodySections[key])
+    }
+  } else {
+    segments.introHtml = stripUnusableImgTags(segments.introHtml)
+    if (segments.comparisonTableHtml) {
+      segments.comparisonTableHtml = stripUnusableImgTags(segments.comparisonTableHtml)
+    }
+    segments.bodyHtml = stripUnusableImgTags(segments.bodyHtml)
+    for (const key of Object.keys(bodySections) as Array<keyof GuideBodySections>) {
+      bodySections[key] = stripUnusableImgTags(bodySections[key])
     }
   }
 

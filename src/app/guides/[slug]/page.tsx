@@ -21,6 +21,8 @@ import { SITE_URL } from '@/config/site'
 import { authorInitials, prepareGuideArticleHtml } from '@/utils/guideArticleHtml'
 import { resolveAuthorDisplayName } from '@/utils/guideAuthor'
 import { guideProductsToHydrated } from '@/utils/guideProducts'
+import { articleShouldShowProductImages } from '@/utils/productImageUrl'
+import HideBrokenProductImages from '@/components/guide/HideBrokenProductImages'
 
 export const revalidate = 3600
 
@@ -82,17 +84,24 @@ export default async function GuideArticlePage({
   const asins = products.map((p) => p.asin).filter((a): a is string => Boolean(a))
   const trackedPrices = await getTrackedPricesForAsins(asins)
   const amazonConfig = await readAmazonAffiliateServerConfig()
-  const showProductImages = await readShowProductImages()
-  const prepared = prepareGuideArticleHtml(article.content_html || '', products, {
+  const globalShowProductImages = await readShowProductImages()
+  const hydratedProducts = guideProductsToHydrated(products, article.product_specs)
+  const displayProducts = products.map((product, index) => ({
+    ...product,
+    image_url: hydratedProducts[index]?.image_url ?? product.image_url,
+  }))
+  const showProductImages = articleShouldShowProductImages(
+    globalShowProductImages,
+    displayProducts,
+    article.content_html || '',
+  )
+  const prepared = prepareGuideArticleHtml(article.content_html || '', displayProducts, {
     showProductImages,
     associateTag: amazonConfig.associateTag,
   })
   const compareTableHtml =
-    products.length > 0
-      ? renderCompareTable(
-          guideProductsToHydrated(products, article.product_specs),
-          showProductImages,
-        )
+    displayProducts.length > 0
+      ? renderCompareTable(hydratedProducts, showProductImages)
       : prepared.comparisonTableHtml
   const authorName = resolveAuthorDisplayName(article)
   const disclosureText = amazonConfig.disclosureText
@@ -102,6 +111,7 @@ export default async function GuideArticlePage({
 
   return (
     <div className={`guide-page${showProductImages ? '' : ' hide-product-images'}`}>
+      {globalShowProductImages ? <HideBrokenProductImages /> : null}
       <SiteHeader />
 
       <header className="article-header">
@@ -130,7 +140,7 @@ export default async function GuideArticlePage({
         <ArticleSection html={bodySections.whoShouldSkip} />
         <ArticleSection html={bodySections.community} />
 
-        <QuickPicks products={products} showImages={showProductImages} />
+        <QuickPicks products={displayProducts} showImages={showProductImages} />
 
         <ArticleSection html={bodySections.faq} />
         <ArticleSection html={bodySections.buyingGuide} />

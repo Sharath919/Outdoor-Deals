@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { HydratedProduct } from './types'
+import { usableProductImageUrl } from './image-utils'
 
 function parsePriceCents(priceRange: string | null | undefined): number | null {
   if (!priceRange) return null
@@ -26,6 +27,7 @@ export async function linkProductsToArticle(
     const asin = /^[A-Z0-9]{10}$/i.test(asinRaw) ? asinRaw.toUpperCase() : null
 
     const title = product.name?.trim() || `Product ${asin ?? 'unknown'}`
+    const imageUrl = usableProductImageUrl(product.image_url)
 
     let productId: string | null = null
 
@@ -42,7 +44,7 @@ export async function linkProductsToArticle(
           .from('products')
           .update({
             title,
-            image_url: product.image_url,
+            image_url: imageUrl,
             affiliate_url: affiliateUrl,
             category: category ?? undefined,
             last_price_cents: parsePriceCents(product.price_range),
@@ -59,7 +61,7 @@ export async function linkProductsToArticle(
         .insert({
           asin,
           title,
-          image_url: product.image_url,
+          image_url: imageUrl,
           affiliate_url: affiliateUrl,
           category,
           last_price_cents: parsePriceCents(product.price_range),
