@@ -3,14 +3,19 @@ import Script from 'next/script'
 import { Toaster } from '@/components/ui/sonner'
 import { Providers } from '@/components/Providers'
 import { publicEnvScript, readPublicEnvFromProcess } from '@/lib/publicEnv'
+import { SITE_URL } from '@/config/site'
 import './globals.css'
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: 'GearAndSteer',
     template: '%s | GearAndSteer',
   },
   description: 'Outdoor gear guides, budget roundups, and smart product picks.',
+  alternates: {
+    canonical: '/',
+  },
   verification: {
     other: {
       'msvalidate.01': 'F266E1E0DE817DB3C843EEAF9AB2887F',

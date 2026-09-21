@@ -1,9 +1,13 @@
+import { CANONICAL_SITE_ORIGIN, isRailwayOrigin } from '@/utils/canonicalHost'
+
 /** Fallback when site URL env is unset. */
-const DEFAULT_SITE_URL = 'https://gearandsteer.com'
+const DEFAULT_SITE_URL = CANONICAL_SITE_ORIGIN
 
 function normalizeSiteOrigin(raw: string | undefined): string {
   const trimmed = raw?.trim().replace(/\/$/, '')
-  return trimmed || DEFAULT_SITE_URL
+  if (!trimmed) return DEFAULT_SITE_URL
+  if (isRailwayOrigin(trimmed)) return DEFAULT_SITE_URL
+  return trimmed
 }
 
 function resolveSiteOrigin(): string {
