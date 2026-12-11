@@ -27,8 +27,8 @@ async function isAdminUser(accessToken: string): Promise<boolean> {
 }
 
 export async function isCronAuthorizedRequest(request: Request): Promise<boolean> {
-  if (request.headers.get('x-vercel-cron') === '1') return true
-
+  // Vercel Cron sends `Authorization: Bearer $CRON_SECRET`. The x-vercel-cron
+  // header is not trusted because any caller can set it.
   const authHeader = request.headers.get('authorization') ?? ''
   const token = authHeader.replace(/^Bearer\s+/i, '').trim()
 

@@ -29,8 +29,6 @@ async function isAdminUser(accessToken: string): Promise<boolean> {
 }
 
 export async function isCronAuthorized(req: VercelRequest): Promise<boolean> {
-  if (req.headers['x-vercel-cron'] === '1') return true
-
   const authHeader = req.headers.authorization ?? req.headers.Authorization
   const token =
     typeof authHeader === 'string' ? authHeader.replace(/^Bearer\s+/i, '').trim() : ''

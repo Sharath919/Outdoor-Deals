@@ -4,6 +4,7 @@ import {
   CANONICAL_SITE_ORIGIN,
   isRailwayOrigin,
   isRailwayPublicHost,
+  isVercelGeneratedHost,
 } from '@/utils/canonicalHost'
 
 /**
@@ -13,6 +14,12 @@ import {
  */
 export function middleware(request: NextRequest) {
   const host = request.headers.get('x-forwarded-host') || request.headers.get('host') || ''
+  if (isVercelGeneratedHost(host)) {
+    // Keep *.vercel.app usable for testing, but never let it be indexed.
+    const response = NextResponse.next()
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow')
+    return response
+  }
   if (!isRailwayPublicHost(host)) {
     return NextResponse.next()
   }

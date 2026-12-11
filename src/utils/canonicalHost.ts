@@ -11,6 +11,11 @@ export function isRailwayPublicHost(host: string): boolean {
   return hostname.endsWith('.up.railway.app') || hostname.endsWith('.railway.app')
 }
 
+/** True for Vercel's generated domains (`*.vercel.app`), production and preview. */
+export function isVercelGeneratedHost(host: string): boolean {
+  return hostnameFromHostHeader(host).endsWith('.vercel.app')
+}
+
 export function isRailwayOrigin(url: string): boolean {
   try {
     return isRailwayPublicHost(new URL(url).host)
